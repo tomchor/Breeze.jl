@@ -42,7 +42,7 @@ using Oceananigans.TurbulenceClosures.TKEBasedVerticalDiffusivities: ℑbzᵃᵃ
 using Oceananigans.Utils: KernelParameters, launch!, @apply_regionally
 
 using Breeze.AtmosphereModels: AtmosphereModelBuoyancy, specific_prognostic_moisture, dynamics_thermodynamic_fields,
-                               log_density_potential_temperature
+                               log_density_potential_temperature, fill_bounded_halo_regions!
 using Breeze.BoundaryConditions: BoundaryConditions as AtmosphereBoundaryConditions
 using Breeze.HydrostaticEquations: HydrostaticPressureGrid, HydrostaticHeightCoordinate, height_grid_or,
                                    MoistHydrostaticModel, column_physics_in_time_step, warm_rain_column_physics!, hydrostatic_water_fields,
@@ -54,7 +54,6 @@ using Breeze.HydrostaticEquations: HydrostaticPressureGrid, HydrostaticHeightCoo
 using Breeze.Thermodynamics: dry_air_gas_constant, absolute_zero_latent_heat
 using Breeze.TurbulenceClosures: TKEBasedTurbulenceClosure, TKE_NAME, buoyancy_productionᶜᶜᶠ,
                                  log_dry_potential_temperatureᶜᶜᶜ,
-                                 clip_negative_halo_diffusivities!,
                                  _compute_tke_static_stability!, _compute_mixing_length!,
                                  _compute_tke_closure_fields!, _compute_tke_implicit_linear_coefficient!
 using Breeze.Utils: TYPEDSIGNATURES_WITH_DEFAULTS, @regional
@@ -1129,8 +1128,8 @@ function moist_turbulent_mixing_step!(mixing::MoistTurbulentMixing, model, Δt; 
     fill_halo_regions!(scratch.specific_turbulent_kinetic_energy)
 
     @apply_regionally launch_closure_fields_in_height!(mixing, model)
-    fill_halo_regions!(C.momentum)
-    clip_negative_halo_diffusivities!(tuple(C.momentum), grid)
+    # Bounded by its donors across a Yin-Yang seam, so that no halo holds a negative conductance
+    fill_bounded_halo_regions!(C.momentum)
 
     @apply_regionally launch_water_mixing!(mixing, model, Δt)
     fill_halo_regions!(scratch.total_density)

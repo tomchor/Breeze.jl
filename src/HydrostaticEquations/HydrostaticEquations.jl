@@ -77,8 +77,8 @@ using Oceananigans.Utils: prettysummary, launch!, configure_kernel, possibly_loa
 
 using Breeze.AtmosphereModels: AtmosphereModels, AtmosphereModel,
                                fixed_pressure_state_density, fill_horizontal_velocity_halos!,
-                               horizontal_div_ρUc, div_ρUc, supports_prognostic_velocity,
-                               copy_parent!, kernel_time_step, specific_prognostic_scalar_fields, flux_divergence,
+                               div_xy_ρUc, div_ρUc, supports_prognostic_velocity,
+                               copy_parent!, kernel_time_step, specific_closure_scalar_fields, flux_divergence,
                                OwnedIntegrals, compute_owned_integrals!, owned_sum, thermodynamic_density_name,
                                radiation_flux_divergence, uses_level_pressure
 using Breeze.PressureLevelDiscretization: PressureLevelGrid, MultiRegionPressureLevelGrid, PressureLevelVerticalDiscretization,
