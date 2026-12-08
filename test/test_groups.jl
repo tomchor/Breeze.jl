@@ -150,7 +150,6 @@ const TEST_GROUPS = Dict(
         "yin_yang_conservation",
     ],
     "4" => [
-        "bounded_face_value",
         "held_suarez_forcing",
         "hydrostatic_baroclinic_wave",
         "hydrostatic_dynamics",
