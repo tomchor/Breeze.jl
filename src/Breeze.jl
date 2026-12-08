@@ -18,6 +18,7 @@ export
     AnelasticModel,
     CompressibleDynamics,
     CompressibleModel,
+    HydrostaticDynamics,
     SplitExplicitTimeDiscretization,
     AcousticOuterScheme,
     WickerSkamarock3,
@@ -166,6 +167,7 @@ export
     geostrophic_forcings,
     SubsidenceForcing,
     SpecificForcing,
+    held_suarez_forcings,
     TemperatureForcing,
 
     # Grid utilities
@@ -297,6 +299,10 @@ using .PotentialTemperatureFormulations: LiquidIcePotentialTemperatureFormulatio
 include("TerrainFollowingDiscretization/TerrainFollowingDiscretization.jl")
 using .TerrainFollowingDiscretization
 
+# PressureLevelDiscretization: the hybrid sigma-pressure vertical coordinate of HydrostaticDynamics.
+# Not exported; use it qualified.
+include("PressureLevelDiscretization/PressureLevelDiscretization.jl")
+
 # Dynamics modules (included after AtmosphereModels so they can dispatch on AtmosphereModel)
 include("AnelasticEquations/AnelasticEquations.jl")
 using .AnelasticEquations: AnelasticDynamics, AnelasticModel
@@ -314,6 +320,9 @@ using .CompressibleEquations: CompressibleDynamics, CompressibleModel, AcousticS
 include("KinematicDriver/KinematicDriver.jl")
 using .KinematicDriver: PrescribedDensity, PrescribedDynamics, KinematicModel
 
+include("HydrostaticEquations/HydrostaticEquations.jl")
+using .HydrostaticEquations: HydrostaticDynamics
+
 include("TimeSteppers/TimeSteppers.jl")
 using .TimeSteppers
 
@@ -325,6 +334,9 @@ using .Microphysics
 
 include("TurbulenceClosures/TurbulenceClosures.jl")
 using .TurbulenceClosures
+
+# The adapter of the TKE closure to moist HydrostaticDynamics needs both modules
+include("HydrostaticEquations/hydrostatic_moist_turbulence.jl")
 
 include("Advection.jl")
 using .Advection
