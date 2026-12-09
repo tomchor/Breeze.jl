@@ -24,8 +24,6 @@ using Oceananigans.Advection:
     implicit_vertical_velocityᶜᶜᶠ,
     explicit_velocity_scaleᶜᶜᶠ,
     materialize_advection,
-    adapt_advection_order,
-    update_adaptive_timestep!,
     vertical_scheme,
     WENO,
     FluxLimitedWENO,
@@ -40,8 +38,8 @@ using Oceananigans.Advection:
     transport_x,
     transport_y
 
-using Adapt: Adapt, adapt
-using Oceananigans: Oceananigans, CenterField
+using Adapt: Adapt
+using Oceananigans: Oceananigans
 using Oceananigans.AbstractOperations: KernelFunctionOperation
 using Oceananigans.Architectures: Architectures, on_architecture
 using Oceananigans.Fields: Field, ZeroField
