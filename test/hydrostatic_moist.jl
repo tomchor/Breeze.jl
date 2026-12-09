@@ -38,6 +38,10 @@ const precipitation_energy_control = 1e-9        # leaving the precipitation ent
 const entropy_drift = 1e-6                       # J kg⁻¹ K⁻¹ per e-folding of pressure
 const entropy_drift_control = 1e-2               # without the expansion work the drift must exceed this
 const refinement_order = (0.6, 1.6)
+# T7a: the blended Patankar weight of the microphysics (#1243) leaves a sink that takes no more
+# than half of what is left unweighted, so the moist wave keeps the order of the time stepper.
+# Its finest pair converges at second order (1.87-2.07 for T, ρqᵉ and πˢ), not first.
+const moist_wave_refinement_order = (1.6, 2.4)
 # Rounding bound of the expansion-work coefficient as the model evaluates it in Float64, against
 # its exact value. The model writes Rᵐ T - κ H = a - b + c with Rᵈ = κ cᵖᵈ taken out analytically,
 #   a = T qᵛ (Rᵛ - κ cᵖᵛ),  b = T κ (qˡ cˡ + qⁱ cⁱ),  c = κ (ℒˡ₀ qˡ + ℒⁱ₀ qⁱ),
@@ -835,7 +839,7 @@ l2(a, b) = sqrt(sum(abs2, a .- b) / length(a))
         order = log2(errors[end-1] / errors[end])
         @info "T7a (small): L2 error of $name at Δt = $time_steps s: $errors; order of the finest pair $order"
         @test issorted(errors; rev=true)
-        @test refinement_order[1] ≤ order ≤ refinement_order[2]
+        @test moist_wave_refinement_order[1] ≤ order ≤ moist_wave_refinement_order[2]
     end
 end
 
