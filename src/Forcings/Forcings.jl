@@ -5,6 +5,7 @@ export
     SubsidenceForcing,
     GeostrophicForcing,
     SpecificForcing,
+    held_suarez_forcings,
     TemperatureForcing
 
 using Breeze.Utils: TYPEDSIGNATURES_WITH_DEFAULTS
