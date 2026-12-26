@@ -235,7 +235,7 @@ function AtmosphereModel(grid;
     tracers = tracer_names
 
     # Get field names from dynamics and formulation
-    prognostic_names = prognostic_field_names(dynamics, formulation, microphysics, tracers)
+    prognostic_names = prognostic_field_names(dynamics, formulation, microphysics, tracers, moisture_density)
     allunique(prognostic_names) ||
         throw(ArgumentError("Prognostic field names must be unique, but got $prognostic_names. " *
                             "A closure-required tracer ($(closure_required_tracers(closure))) cannot " *
@@ -252,7 +252,7 @@ function AtmosphereModel(grid;
     temperature = CenterField(grid)
 
     # Regularize boundary conditions for grid topology before creating microphysical fields
-    all_names = field_names(dynamics, formulation, microphysics, tracers)
+    all_names = field_names(dynamics, formulation, microphysics, tracers, moisture_density)
     field_boundary_conditions = regularize_field_boundary_conditions(boundary_conditions, grid, all_names)
 
     # Materialize atmosphere-specific boundary conditions (fill in the surface-layer θᵥ
@@ -502,13 +502,14 @@ end
 # callable are defined in cell_advection_timescale.jl (included after this file).
 
 # Prognostic field names from dynamics + thermodynamic formulation + microphysics + tracers
-function prognostic_field_names(dynamics, formulation, microphysics, tracer_names)
+function prognostic_field_names(dynamics, formulation, microphysics, tracer_names, moisture_density)
     dynamics_names = prognostic_dynamics_field_names(dynamics)
     momentum_names = prognostic_momentum_field_names(dynamics)
     formulation_names = prognostic_thermodynamic_field_names(formulation)
     microphysical_names = prognostic_field_names(microphysics)
-    moist_name = moisture_prognostic_name(microphysics)
-    return tuple(dynamics_names..., momentum_names..., formulation_names..., moist_name, microphysical_names..., tracer_names...)
+    # None in a dry model, which keeps these names in the order of `fields(model)`
+    moist_names = keys(moisture_prognostic_fields(moisture_prognostic_name(microphysics), moisture_density))
+    return tuple(dynamics_names..., momentum_names..., formulation_names..., moist_names..., microphysical_names..., tracer_names...)
 end
 
 # The scalars a turbulence closure sees, in the order `with_tracers` and `build_closure_fields`
@@ -549,8 +550,8 @@ and have no diffusivity to apply; momentum and every scalar take the solve.
 skip_vertical_diffusion(model::AtmosphereModel, name::Symbol) =
     name ∈ keys(dynamics_prognostic_fields(model.dynamics))
 
-function field_names(dynamics, formulation, microphysics, tracer_names)
-    prog_names = prognostic_field_names(dynamics, formulation, microphysics, tracer_names)
+function field_names(dynamics, formulation, microphysics, tracer_names, moisture_density)
+    prog_names = prognostic_field_names(dynamics, formulation, microphysics, tracer_names, moisture_density)
     moist_specific = moisture_specific_name(microphysics)
     formulation_additional_names = additional_thermodynamic_field_names(formulation)
     default_additional_names = (:u, :v, :w, :T, moist_specific)

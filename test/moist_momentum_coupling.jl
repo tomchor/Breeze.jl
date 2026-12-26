@@ -119,6 +119,8 @@ end
     Oceananigans.defaults.FloatType = old_FT
 end
 
+@inline θ_dependent_flux(x, t, θ) = θ / 10
+
 # A `ZeroField` moisture density builds a dry model: moisture is not prognostic and qᵈ = 1 is not stored.
 @testset "Dry model [$FT]" for FT in test_float_types()
     old_FT = Oceananigans.defaults.FloatType
@@ -126,9 +128,12 @@ end
     grid = column_grid()
     θᵢ(x, z) = 300 + sinpi(2x / L) * sinpi(z / L)
 
-    # A bulk surface flux reads the moisture density at the wall
+    # A bulk surface flux reads the moisture density at the wall, and `field_dependencies`
+    # are read from `fields(model)` by position
     heat_flux = BulkSensibleHeatFlux(coefficient=2e-3, surface_temperature=310)
-    boundary_conditions = (; ρθ=FieldBoundaryConditions(bottom=heat_flux))
+    momentum_flux = FluxBoundaryCondition(θ_dependent_flux, field_dependencies=:θ)
+    boundary_conditions = (ρθ = FieldBoundaryConditions(bottom=heat_flux),
+                           ρu = FieldBoundaryConditions(bottom=momentum_flux))
 
     for time_discretization in (ExplicitTimeStepping(), SplitExplicitTimeDiscretization(substeps=4))
         dynamics = CompressibleDynamics(time_discretization; reference_state=nothing)
